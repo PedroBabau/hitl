@@ -13,6 +13,8 @@ async def refatorar_codigo_ollama(
     Envia código para o Ollama e retorna o código refatorado.
     """
     
+    # Removemos as crases do prompt para evitar erros de formatação. 
+    # Pedimos explicitamente ao modelo para devolver apenas o código, sem markdown.
     prompt = f"""És um especialista em refatoração de código Python.
 
 TAREFA: Refatora o seguinte código seguindo estas boas práticas:
@@ -42,10 +44,10 @@ TAREFA: Refatora o seguinte código seguindo estas boas práticas:
 - Se o código tiver variáveis indefinidas, define-as como parâmetros da função
 - Adiciona tipo de retorno (-> bool, -> int, etc.)
 
-CÓDIGO ORIGINAL:
-```python
+Aqui está o CÓDIGO ORIGINAL:
 {codigo}
 
+Responde APENAS com o código refatorado. NÃO uses blocos de markdown (como três crases). Devolve o código em texto puro.
 """
     
     payload = {
@@ -60,36 +62,36 @@ CÓDIGO ORIGINAL:
     }
     
     try:
-        async with httpx.AsyncClient(timeout=120.0) as client:
+        # Timeout de 5 minutos (300s) para o modelo ter tempo de carregar para a GPU
+        async with httpx.AsyncClient(timeout=300.0) as client:
             response = await client.post(OLLAMA_URL, json=payload)
             response.raise_for_status()
             resultado = response.json()
             
             codigo_bruto = resultado.get("response", "")
             
-            # Extrair código dos marcadores
-            padrao = r"```python\n(.*?)```"
+            if not codigo_bruto.strip():
+                return {
+                    "success": False,
+                    "error": "O modelo não devolveu nenhum código."
+                }
+            
+            # O modelo pode ignorar a regra e usar crases na mesma. 
+            # Vamos limpar a resposta por precaução.
+            padrao = r"```(?:python)?\n?(.*?)```"
             match = re.search(padrao, codigo_bruto, re.DOTALL)
             
             if match:
                 codigo_refatorado = match.group(1).strip()
             else:
-                # Fallback
-                linhas = codigo_bruto.split("\n")
-                codigo_limpo = []
-                dentro_codigo = False
-                
-                for linha in linhas:
-                    if "```python" in linha:
-                        dentro_codigo = True
-                        continue
-                    if "```" in linha and dentro_codigo:
-                        break
-                    if dentro_codigo:
-                        codigo_limpo.append(linha)
-                
-                codigo_refatorado = "\n".join(codigo_limpo).strip() if codigo_limpo else codigo_bruto
+                codigo_refatorado = codigo_bruto.strip()
             
+            # Limpeza extra (remover crases soltas se existirem no inicio/fim)
+            if codigo_refatorado.startswith("```"):
+                codigo_refatorado = codigo_refatorado.split("\n", 1)[-1]
+            if codigo_refatorado.endswith("```"):
+                codigo_refatorado = codigo_refatorado.rsplit("\n", 1)[0]
+
             return {
                 "success": True,
                 "refactored_code": codigo_refatorado,
@@ -99,10 +101,10 @@ CÓDIGO ORIGINAL:
     except httpx.TimeoutException:
         return {
             "success": False,
-            "error": "Tempo limite excedido. O modelo demorou demasiado a responder."
+            "error": "Tempo limite excedido (5 minutos). O modelo demorou demasiado a responder. Tenta novamente."
         }
     except Exception as e:
         return {
             "success": False,
-            "error": str(e)
+            "error": f"Erro ao comunicar com o Ollama: {str(e)}"
         }
