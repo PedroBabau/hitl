@@ -1,8 +1,8 @@
 import os
 import re
+import sys
 import time
 import logging
-from logging.handlers import RotatingFileHandler
 from datetime import datetime
 from typing import Optional
 
@@ -28,27 +28,18 @@ API_PORT = int(os.getenv("API_PORT", 8000))
 RATE_LIMIT = os.getenv("RATE_LIMIT", "10/minute")
 
 # ============================================
-# CONFIGURAR LOGGING
+# CONFIGURAR LOGGING (Compatível com Vercel/Cloud)
 # ============================================
 log_formatter = logging.Formatter(
     '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 
-# Log para ficheiro (com rotação)
-file_handler = RotatingFileHandler(
-    'app.log',
-    maxBytes=10*1024*1024,  # 10MB
-    backupCount=5
-)
-file_handler.setFormatter(log_formatter)
-
-# Log para console
-console_handler = logging.StreamHandler()
+# Usar apenas o console (a Vercel captura isto automaticamente)
+console_handler = logging.StreamHandler(sys.stdout)
 console_handler.setFormatter(log_formatter)
 
 # Configurar logger
 logger = logging.getLogger(__name__)
-logger.addHandler(file_handler)
 logger.addHandler(console_handler)
 logger.setLevel(logging.INFO)
 
@@ -76,13 +67,13 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5500",
         "http://127.0.0.1:5500",
-        "https://hitl-3jqj4t4lo-pedro-7ff1.vercel.app/",  # Adicionar domínio de produção
-        "https://hitl-rouge.vercel.app/",    # Se usar Vercel
-        "http://127.0.0.1:4040",  # Para ngrok ou tunelamento local
+        "https://hitl-3jqj4t4lo-pedro-7ff1.vercel.app",
+        "https://hitl-rouge.vercel.app",
+        "http://127.0.0.1:4040",
     ],
     allow_credentials=True,
-    allow_methods=["GET", "POST"],  # Apenas métodos necessários
-    allow_headers=["Content-Type", "Authorization"],  # Headers necessários
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 # ============================================
@@ -143,6 +134,29 @@ def validate_code_input(code: str) -> bool:
             return False
 
     return True
+
+# ============================================
+# FUNÇÃO AUXILIAR DE CONFIANÇA
+# ============================================
+def calculate_confidence(original: str, refactored: str) -> float:
+    """
+    Calcula um nível de confiança baseado nas mudanças feitas.
+    """
+    # Se não houve mudanças, confiança baixa
+    if original.strip() == refactored.strip():
+        return 0.3
+
+    # Se o código mudou, confiança média-alta
+    original_len = len(original.split('\n'))
+    refactored_len = len(refactored.split('\n'))
+
+    # Muita mudança pode indicar boa refatoração
+    if abs(refactored_len - original_len) > 10:
+        return 0.8
+    elif abs(refactored_len - original_len) > 5:
+        return 0.7
+    else:
+        return 0.6
 
 # ============================================
 # ENDPOINTS
@@ -277,29 +291,6 @@ async def refactor_endpoint(request: RefactorRequest, request_obj: Request):
             error=f"Erro interno: {str(e)}",
             confidence_level=0.0
         )
-
-# ============================================
-# FUNÇÃO AUXILIAR DE CONFIANÇA
-# ============================================
-def calculate_confidence(original: str, refactored: str) -> float:
-    """
-    Calcula um nível de confiança baseado nas mudanças feitas.
-    """
-    # Se não houve mudanças, confiança baixa
-    if original.strip() == refactored.strip():
-        return 0.3
-
-    # Se o código mudou, confiança média-alta
-    original_len = len(original.split('\n'))
-    refactored_len = len(refactored.split('\n'))
-
-    # Muita mudança pode indicar boa refatoração
-    if abs(refactored_len - original_len) > 10:
-        return 0.8
-    elif abs(refactored_len - original_len) > 5:
-        return 0.7
-    else:
-        return 0.6
 
 # ============================================
 # EXECUÇÃO
