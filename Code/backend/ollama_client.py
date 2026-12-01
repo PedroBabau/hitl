@@ -15,36 +15,22 @@ async def refatorar_codigo_ollama(
     
     # Removemos as crases do prompt para evitar erros de formatação. 
     # Pedimos explicitamente ao modelo para devolver apenas o código, sem markdown.
-    prompt = f"""És um especialista em refatoração de código Python.
+    prompt = f"""És um especialista em segurança de software e refatoração Python.
 
-TAREFA: Refatora o seguinte código seguindo estas boas práticas:
+TAREFA: Refatora o seguinte código focado nas vulnerabilidades do OWASP Top 10 2025.
 
-1. **Legibilidade**:
-   - Usa nomes de variáveis descritivos em português ou inglês consistente
-   - Segue PEP 8 (indentação 4 espaços, espaços após vírgulas)
-   - Adiciona docstrings e comentários onde fizer sentido
+Diretrizes de Segurança (OWASP Top 10 2025):
+1. **Broken Access Control:** Garante que o código não expõe dados ou funções sem validação.
+2. **Injection (SQL/Command):** Se houver queries SQL, substitui por prepared statements. Remove usos perigosos de eval() e exec().
+3. **Cryptographic Failures:** Não uses algoritmos de hash fracos (ex: MD5) ou chaves hardcoded.
+4. **Insecure Design:** Aplica princípios de mínimo privilégio.
 
-2. **Robustez**:
-   - Trata casos de erro e exceções (ex: divisão por zero, valores None)
-   - Valida inputs quando necessário
-   - Evita comportamentos inesperados
+Outras Boas Práticas (PEP 8):
+- Nomes descritivos e legíveis.
+- Tratamento de exceções (ex: divisão por zero).
+- Define variáveis não declaradas como parâmetros da função.
 
-3. **Eficiência**:
-   - Usa estruturas de dados e algoritmos apropriados
-   - Evita código redundante
-
-4. **Estrutura**:
-   - Funções devem ser pequenas e focadas numa única responsabilidade
-   - Evita variáveis globais (usa parâmetros e retornos)
-   - Define todos os valores que utiliza (ex: condition deve ser passado como argumento)
-
-**REGRAS IMPORTANTES**:
-- Mantém exatamente a mesma funcionalidade do código original
-- Não alteres o comportamento esperado da função
-- Se o código tiver variáveis indefinidas, define-as como parâmetros da função
-- Adiciona tipo de retorno (-> bool, -> int, etc.)
-
-Aqui está o CÓDIGO ORIGINAL:
+CÓDIGO ORIGINAL:
 {codigo}
 
 Responde APENAS com o código refatorado. NÃO uses blocos de markdown (como três crases). Devolve o código em texto puro.
