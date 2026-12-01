@@ -4,7 +4,7 @@ const isProduction =
   window.location.hostname !== "127.0.0.1";
 
 // URL do backend Ngrok
-const NGROK_URL = "https://washout-evasion-occupant.ngrok-free.dev/";
+const NGROK_URL = "https://washout-evasion-occupant.ngrok-free.dev";
 
 const API_URL = isProduction ? NGROK_URL : "http://localhost:8000";
 
@@ -14,6 +14,7 @@ export async function refatorarCodigo(code) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "ngrok-skip-browser-warning": "true", // <-- ADICIONADO AQUI
       },
       body: JSON.stringify({
         code,
@@ -43,7 +44,11 @@ export async function refatorarCodigo(code) {
 
 export async function checkHealth() {
   try {
-    const response = await fetch(`${API_URL}/health`);
+    const response = await fetch(`${API_URL}/health`, {
+      headers: {
+        "ngrok-skip-browser-warning": "true", // <-- ADICIONADO AQUI
+      },
+    });
     if (!response.ok) return { status: "offline" };
     return await response.json();
   } catch {
