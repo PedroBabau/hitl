@@ -78,15 +78,27 @@ app.add_middleware(
 # FUNÇÃO DE SANITIZAÇÃO DE INPUT
 # ============================================
 def sanitize_code_input(code: str, max_length: int = MAX_CODE_LENGTH) -> Optional[str]:
+    """
+    Sanitiza o input do utilizador para prevenir:
+    - Código excessivamente longo (ataque DoS)
+    - Caracteres potencialmente perigosos
+    - Injeção de código
+    """
     if not code:
         return None
 
+    # Verificar comprimento máximo
     if len(code) > max_length:
         logger.warning(f"Código demasiado longo: {len(code)} caracteres (máx: {max_length})")
         return None
 
+    # Remover caracteres de controlo perigosos (nulos, etc.)
     sanitized = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', code)
+
+    # Remover múltiplas linhas vazias consecutivas (para limpeza)
     sanitized = re.sub(r'\n\s*\n\s*\n', '\n\n', sanitized)
+
+    # Remover espaços em branco no início e fim
     sanitized = sanitized.strip()
 
     return sanitized
@@ -95,18 +107,23 @@ def sanitize_code_input(code: str, max_length: int = MAX_CODE_LENGTH) -> Optiona
 # FUNÇÃO DE VALIDAÇÃO DE INPUT (EXTRA)
 # ============================================
 def validate_code_input(code: str) -> bool:
+    """
+    Valida se o código é seguro para processamento.
+    Verifica se contém padrões potencialmente perigosos.
+    """
+    # Padrões de código malicioso a bloquear
     dangerous_patterns = [
-        r'__import__\s*\(',
-        r'eval\s*\(',
-        r'exec\s*\(',
-        r'compile\s*\(',
-        r'os\.system\s*\(',
-        r'subprocess\.',
-        r'__builtins__',
-        r'globals\s*\(',
-        r'locals\s*\(',
-        r'__class__',
-        r'__subclasses__',
+        r'__import__\s*\(',           # Import dinâmico
+        r'eval\s*\(',                 # Eval
+        r'exec\s*\(',                 # Exec
+        r'compile\s*\(',              # Compile
+        r'os\.system\s*\(',           # System call
+        r'subprocess\.',              # Subprocess
+        r'__builtins__',              # Acesso a builtins
+        r'globals\s*\(',              # Globals
+        r'locals\s*\(',               # Locals
+        r'__class__',                 # Class access
+        r'__subclasses__',            # Subclasses access
     ]
 
     for pattern in dangerous_patterns:
@@ -120,12 +137,18 @@ def validate_code_input(code: str) -> bool:
 # FUNÇÃO AUXILIAR DE CONFIANÇA
 # ============================================
 def calculate_confidence(original: str, refactored: str) -> float:
+    """
+    Calcula um nível de confiança baseado nas mudanças feitas.
+    """
+    # Se não houve mudanças, confiança baixa
     if original.strip() == refactored.strip():
         return 0.3
 
+    # Se o código mudou, confiança média-alta
     original_len = len(original.split('\n'))
     refactored_len = len(refactored.split('\n'))
 
+    # Muita mudança pode indicar boa refatoração
     if abs(refactored_len - original_len) > 10:
         return 0.8
     elif abs(refactored_len - original_len) > 5:
@@ -151,6 +174,7 @@ async def root():
 
 @app.get("/health")
 async def health_check():
+    """Verifica se o Ollama está a responder."""
     try:
         import httpx
         async with httpx.AsyncClient() as client:
@@ -170,23 +194,36 @@ async def health_check():
         }
 
 @app.post("/refactor", response_model=RefactorResponse)
-@limiter.limit(RATE_LIMIT)
-async def refactor_endpoint(request: RefactorRequest, request_obj: Request):
+@limiter.limit(RATE_LIMIT)  # Rate limit aplicado
+async def refactor_endpoint(payload: RefactorRequest, request: Request):
+    """
+    Endpoint principal de refatoração com:
+    - Sanitização de input
+    - Validação de segurança
+    - Rate limiting
+    - Logging completo
+    """
     start_time = time.time()
-    client_ip = request_obj.client.host
+    client_ip = request.client.host
 
-    clean_code = sanitize_code_input(request.code)
+    # ============================================
+    # 1. SANITIZAR INPUT
+    # ============================================
+    clean_code = sanitize_code_input(payload.code)
     if clean_code is None:
         logger.warning(f"Input rejeitado (tamanho) de {client_ip}")
         return RefactorResponse(
             success=False,
-            original_code=request.code[:100] + "... (truncado)",
+            original_code=payload.code[:100] + "... (truncado)",
             refactored_code=None,
             processing_time=time.time() - start_time,
             error=f"Código inválido ou demasiado longo (máx. {MAX_CODE_LENGTH} caracteres)",
             confidence_level=0.0
         )
 
+    # ============================================
+    # 2. VALIDAR INPUT (SEGURANÇA)
+    # ============================================
     if not validate_code_input(clean_code):
         logger.warning(f"Código com padrões perigosos bloqueado de {client_ip}")
         return RefactorResponse(
@@ -198,12 +235,18 @@ async def refactor_endpoint(request: RefactorRequest, request_obj: Request):
             confidence_level=0.0
         )
 
+    # ============================================
+    # 3. LOG DO PEDIDO
+    # ============================================
     logger.info(f"Pedido de refatoração - IP: {client_ip} - Tamanho: {len(clean_code)} caracteres")
 
     try:
+        # ============================================
+        # 4. REFATORAR CÓDIGO
+        # ============================================
         resultado = await refatorar_codigo_ollama(
             codigo=clean_code,
-            max_tokens=request.max_tokens
+            max_tokens=payload.max_tokens
         )
 
         if not resultado["success"]:
@@ -218,6 +261,8 @@ async def refactor_endpoint(request: RefactorRequest, request_obj: Request):
             )
 
         codigo_refatorado = resultado["refactored_code"]
+
+        # Calcular confiança baseada nas mudanças
         confidence = calculate_confidence(clean_code, codigo_refatorado)
 
         processing_time = time.time() - start_time
@@ -254,5 +299,5 @@ if __name__ == "__main__":
         "main:app",
         host=API_HOST,
         port=API_PORT,
-        reload=False
+        reload=False  # Desativar reload em produção
     )
