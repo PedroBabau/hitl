@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🔒 Refatoração Segura com IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=JetBrains+Mono:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Cabeçalho -->
+      <header id="header">
+        <h1>🔒 Refatoração <span style="color: #00d4ff">Segura</span></h1>
+        <p>Secure by Design • HITL • XAI • Qwen 3B</p>
+        <small style="color: #888"
+          >OWASP Top 10 2025 • CWE • MITRE ATT&CK</small
+        >
+      </header>
+
+      <!-- Coluna da Esquerda: Input -->
+      <section id="input-area">
+        <div class="section-header">
+          <label>📝 Código Python</label>
+          <span class="model-badge">Qwen 3B</span>
+        </div>
+        <textarea
+          id="code-input"
+          placeholder="Cole o seu código Python aqui...&#10;Exemplo: def soma(a,b): return a+b"
+        ></textarea>
+
+        <button id="refactor-btn" class="btn-primary">
+          🔄 Refatorar com Segurança
+        </button>
+
+        <!-- Indicador de Confiança -->
+        <div id="confidence-container">
+          <div class="confidence-label">
+            <span>Confiança HITL</span>
+            <span id="confidence-text">—%</span>
+          </div>
+          <div class="confidence-bar-bg">
+            <div id="confidence-bar" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coluna da Direita: Output -->
+      <section id="result-area" style="display: none">
+        <div id="refactored-code-container">
+          <div class="section-header">
+            <h3>✨ Código Refatorado</h3>
+            <button id="copy-btn" class="btn-copy">📋 Copiar</button>
+          </div>
+          <pre id="refactored-code"></pre>
+        </div>
+
+        <!-- Botões de Ação - Sempre visíveis quando a área de resultados aparece -->
+        <div id="action-buttons">
+          <button id="accept-btn" class="btn-success">✅ Aceitar</button>
+          <button id="reject-btn" class="btn-danger">❌ Rejeitar</button>
+          <button id="retry-btn" class="btn-secondary">
+            🔄 Tentar Novamente
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>

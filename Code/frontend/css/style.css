@@ -1,0 +1,566 @@
+/* ============================================
+   IMPORTAÇÃO DE FONTES
+   ============================================ */
+@import url("https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=JetBrains+Mono:wght@400;600;700&display=swap");
+
+/* ============================================
+   RESET E BASE
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #e0e0e0;
+  background: #0a0a1a;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ============================================
+   LAYOUT PRINCIPAL (GRID)
+   ============================================ */
+#app {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 1rem;
+  height: 100vh;
+  padding: 1rem;
+  max-width: 1600px;
+  margin: 0 auto;
+}
+
+/* ============================================
+   CABEÇALHO
+   ============================================ */
+#header {
+  grid-column: 1 / 3;
+  grid-row: 1 / 2;
+  text-align: center;
+  background: rgba(10, 10, 30, 0.7);
+  backdrop-filter: blur(10px);
+  padding: 0.8rem 2rem;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#header h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #00d4ff, #7b2ffc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#header p {
+  color: #aaa;
+  font-size: 1rem;
+  margin-top: 0.2rem;
+}
+
+#header small {
+  color: #666;
+  font-size: 0.8rem;
+}
+
+/* ============================================
+   COLUNA DA ESQUERDA: INPUT
+   ============================================ */
+#input-area {
+  grid-column: 1 / 2;
+  grid-row: 2 / 3;
+  background: rgba(20, 20, 50, 0.85);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  flex-shrink: 0;
+}
+
+.section-header label {
+  color: #aaa;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.section-header h3 {
+  color: #00d4ff;
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.model-badge {
+  background: rgba(123, 47, 252, 0.2);
+  color: #7b2ffc;
+  padding: 0.2rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border: 1px solid rgba(123, 47, 252, 0.2);
+}
+
+#code-input {
+  flex: 1;
+  min-height: 100px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: #e0e0e0;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 1rem;
+  resize: vertical;
+  transition: all 0.3s ease;
+  tab-size: 4;
+  width: 100%;
+  overflow-y: auto;
+}
+
+#code-input:focus {
+  outline: none;
+  border-color: #7b2ffc;
+  box-shadow: 0 0 20px rgba(123, 47, 252, 0.15);
+}
+
+#code-input::placeholder {
+  color: #555;
+  font-family: "Inter", sans-serif;
+  font-size: 14px;
+}
+
+/* ============================================
+   BOTÃO PRINCIPAL
+   ============================================ */
+.btn-primary {
+  width: 100%;
+  padding: 0.8rem;
+  margin-top: 0.8rem;
+  background: linear-gradient(135deg, #7b2ffc, #5a1fc4);
+  border: 2px solid #9a5cfc;
+  border-radius: 12px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: scale(1.02);
+  box-shadow: 0 0 30px rgba(123, 47, 252, 0.3);
+}
+
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================
+   INDICADOR DE CONFIANÇA
+   ============================================ */
+#confidence-container {
+  margin-top: 0.8rem;
+  flex-shrink: 0;
+}
+
+.confidence-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #888;
+  margin-bottom: 0.25rem;
+}
+
+.confidence-bar-bg {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+#confidence-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  background: #555;
+}
+
+/* ============================================
+   COLUNA DA DIREITA: OUTPUT
+   ============================================ */
+#result-area {
+  grid-column: 2 / 3;
+  grid-row: 2 / 3;
+  background: rgba(20, 20, 50, 0.85);
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.4s ease;
+  overflow: hidden;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#refactored-code-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+#refactored-code {
+  flex: 1;
+  min-height: 80px;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 1rem;
+  overflow-y: auto;
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 15px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  color: #aaffaa;
+  margin-top: 0.5rem;
+  tab-size: 4;
+  width: 100%;
+}
+
+/* Botão Copiar */
+.btn-copy {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #aaa;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: "Inter", sans-serif;
+  flex-shrink: 0;
+}
+
+.btn-copy:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* ============================================
+   BOTÕES DE AÇÃO - SEMPRE VISÍVEIS
+   ============================================ */
+#action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-shrink: 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#action-buttons button {
+  flex: 1;
+  padding: 0.7rem;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: "Inter", sans-serif;
+  min-height: 44px;
+}
+
+.btn-success {
+  background: #00c853;
+  color: white;
+  border-color: #4caf50;
+}
+
+.btn-success:hover:not(:disabled) {
+  background: #00e676;
+  transform: scale(1.03);
+}
+
+.btn-danger {
+  background: #d32f2f;
+  color: white;
+  border-color: #f44336;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #f44336;
+  transform: scale(1.03);
+}
+
+.btn-secondary {
+  background: #444;
+  color: white;
+  border-color: #666;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #666;
+  transform: scale(1.03);
+}
+
+#action-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ============================================
+   SCROLLBAR PERSONALIZADA
+   ============================================ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #7b2ffc, #00d4ff);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #9a5cfc, #33ddff);
+}
+
+/* ============================================
+   RESPONSIVIDADE
+   ============================================ */
+@media (max-width: 1200px) {
+  #app {
+    gap: 0.8rem;
+    padding: 0.8rem;
+  }
+  #header h1 {
+    font-size: 1.8rem;
+  }
+  #code-input,
+  #refactored-code {
+    font-size: 14px;
+    min-height: 70px;
+  }
+}
+
+@media (max-width: 992px) {
+  #app {
+    gap: 0.6rem;
+    padding: 0.6rem;
+  }
+  #header {
+    padding: 0.5rem 1.5rem;
+  }
+  #header h1 {
+    font-size: 1.6rem;
+  }
+  #header p {
+    font-size: 0.9rem;
+  }
+  #input-area,
+  #result-area {
+    padding: 1rem;
+  }
+  #code-input,
+  #refactored-code {
+    font-size: 13px;
+    padding: 0.8rem;
+    min-height: 60px;
+  }
+  .btn-primary {
+    font-size: 0.9rem;
+    padding: 0.6rem;
+  }
+  #action-buttons button {
+    font-size: 0.8rem;
+    padding: 0.5rem;
+    min-height: 38px;
+  }
+}
+
+@media (max-width: 768px) {
+  #app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr 1fr;
+    gap: 0.6rem;
+    padding: 0.6rem;
+    height: 100vh;
+  }
+
+  #header {
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+    padding: 0.4rem 1rem;
+  }
+  #header h1 {
+    font-size: 1.2rem;
+  }
+  #header p {
+    font-size: 0.7rem;
+  }
+  #header small {
+    font-size: 0.6rem;
+  }
+
+  #input-area {
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+    padding: 0.8rem;
+  }
+
+  #code-input {
+    min-height: 60px;
+    font-size: 13px;
+    padding: 0.6rem;
+  }
+
+  #result-area {
+    grid-column: 1 / 2;
+    grid-row: 3 / 4;
+    padding: 0.8rem;
+  }
+
+  #refactored-code {
+    min-height: 60px;
+    font-size: 12px;
+    padding: 0.6rem;
+  }
+
+  #action-buttons {
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    padding-top: 0.6rem;
+  }
+
+  #action-buttons button {
+    font-size: 0.8rem;
+    padding: 0.5rem;
+    min-height: 36px;
+  }
+
+  .btn-primary {
+    font-size: 0.85rem;
+    padding: 0.6rem;
+  }
+
+  .section-header label,
+  .section-header h3 {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  #app {
+    gap: 0.4rem;
+    padding: 0.4rem;
+  }
+
+  #header {
+    padding: 0.3rem 0.8rem;
+  }
+  #header h1 {
+    font-size: 1rem;
+  }
+  #header p {
+    font-size: 0.6rem;
+  }
+  #header small {
+    font-size: 0.5rem;
+  }
+
+  #input-area,
+  #result-area {
+    padding: 0.6rem;
+  }
+
+  #code-input {
+    font-size: 11px;
+    padding: 0.5rem;
+    min-height: 50px;
+  }
+
+  #refactored-code {
+    font-size: 10px;
+    padding: 0.5rem;
+    min-height: 50px;
+  }
+
+  .btn-primary {
+    font-size: 0.75rem;
+    padding: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  #action-buttons {
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+    padding-top: 0.4rem;
+  }
+
+  #action-buttons button {
+    font-size: 0.7rem;
+    padding: 0.4rem;
+    min-height: 32px;
+  }
+
+  .section-header label,
+  .section-header h3 {
+    font-size: 0.7rem;
+  }
+
+  .model-badge {
+    font-size: 0.5rem;
+    padding: 0.1rem 0.5rem;
+  }
+
+  .btn-copy {
+    font-size: 0.6rem;
+    padding: 0.2rem 0.5rem;
+  }
+}
