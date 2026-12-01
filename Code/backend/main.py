@@ -76,8 +76,8 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5500",
         "http://127.0.0.1:5500",
-        "https://hitl-keqhjef3v-pedro-7ff1.vercel.app/",  # Adicionar domínio de produção
-        "https://hitl-xi.vercel.app/",    # Se usar Vercel
+        "https://hitl-3jqj4t4lo-pedro-7ff1.vercel.app/",  # Adicionar domínio de produção
+        "https://hitl-rouge.vercel.app/",    # Se usar Vercel
         "http://127.0.0.1:4040",  # Para ngrok ou tunelamento local
     ],
     allow_credentials=True,
