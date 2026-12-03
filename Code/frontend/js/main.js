@@ -39,7 +39,7 @@ function initApp() {
 
     isProcessing = true;
     refactorBtn.disabled = true;
-    refactorBtn.textContent = "⏳ Processando...";
+    refactorBtn.textContent = "⏳ A processar...";
     resultArea.style.display = "none";
 
     try {
